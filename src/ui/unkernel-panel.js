@@ -35,7 +35,9 @@ export function mountUnkernelPanel() {
     button.disabled = state === "loading" || state === "booting" || state === "stopping";
     if (state === "ready") {
       const distro = value?.distro?.distro || value?.distro?.name || "Linux";
-      detail.textContent = distro + " · " + (value?.memoryMiB || "?") + " MiB · lokal";
+      const transport = value?.transport ? " · " + value.transport : "";
+      const cpus = value?.cpus ? " · " + value.cpus + " CPU" : "";
+      detail.textContent = distro + " · " + (value?.memoryMiB || "?") + " MiB" + cpus + transport;
     } else if (state === "error") {
       detail.textContent = value?.message || "Start fehlgeschlagen. Distro-Image und Browser-Unterstützung prüfen.";
     } else if (state === "stopped") {
