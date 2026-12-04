@@ -1,9 +1,8 @@
 /**
  * Optional Unkernel runtime adapter.
  *
- * The app remains usable without the Linux runtime. The distro image must
- * be served locally at /assets/linux/alpine.erofs (or configured by caller).
- * Unkernel's browser SDK ships its own kernel WASM; distro images are separate.
+ * The kernel WASM is provided by the npm package. A compatible distro EROFS
+ * image must be supplied separately at /assets/linux/alpine.erofs.
  */
 export class UnkernelBackend {
   constructor({ distroUrl = "/assets/linux/alpine.erofs", memoryMiB = 1024, log = () => {} } = {}) {
@@ -14,26 +13,26 @@ export class UnkernelBackend {
     this.state = "stopped";
     this.listeners = new Set();
   }
-
   onState(listener) {
     this.listeners.add(listener);
     listener(this.state);
     return () => this.listeners.delete(listener);
   }
-
-  setState(state, detail = "") {
+  setState(state, detail = null) {
     this.state = state;
     for (const listener of this.listeners) listener(state, detail);
   }
-
   async start() {
     if (this.vm) return this.vm;
-    if (!("WebAssembly" in globalThis)) throw new Error("WebAssembly wird von diesem Browser nicht unterstützt.");
-    if (!("Worker" in globalThis)) throw new Error("Web Worker werden von diesem Browser nicht unterstützt.");
-
+    if (typeof Worker === "undefined") throw new Error("Web Worker werden nicht unterstützt.");
+    const response = await fetch(this.distroUrl, { method: "HEAD" });
+    if (!response.ok) throw new Error("Linux-Distro-Image fehlt: " + this.distroUrl + ". Lege ein Unkernel-kompatibles EROFS-Image dort ab.");
+    const acceptsRanges = response.headers.get("accept-ranges");
+    if (acceptsRanges && acceptsRanges.toLowerCase() !== "bytes") {
+      throw new Error("Das Distro-Image unterstützt keine Byte-Range-Anfragen.");
+    }
     this.setState("loading");
     try {
-      // Lazy import keeps the initial browser bundle independent of Unkernel.
       const { createKernel } = await import("unkernel/web");
       this.setState("booting");
       this.vm = await createKernel({
@@ -45,7 +44,7 @@ export class UnkernelBackend {
         jit: true,
         vsock: true,
         shm: true,
-        net: undefined, // no guest network: local/offline by default
+        // No net option: guest networking is disabled, including in offline mode.
         onProgress: progress => this.log({ type: "progress", progress }),
         log: message => this.log({ type: "guest-log", message })
       });
@@ -65,12 +64,10 @@ export class UnkernelBackend {
       throw error;
     }
   }
-
   async run(command, args = [], options = {}) {
     if (!this.vm) throw new Error("Unkernel läuft nicht.");
     return this.vm.exec(command, args, options);
   }
-
   async stop() {
     if (!this.vm) return;
     const vm = this.vm;
@@ -84,11 +81,9 @@ export class UnkernelBackend {
       throw error;
     }
   }
-
   async sync() {
     return this.vm ? this.vm.sync({ timeout: 10000 }) : false;
   }
-
   get available() {
     return Boolean(this.vm);
   }
