@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-unkernel-distro="/assets/linux/alpine.erofs">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#090b10">
   <title>PIXEL EVOLUTION</title>
-  <link rel="stylesheet" href="src/ui/styles.css">
+  <link rel="stylesheet" href="/src/ui/styles.css">
 </head>
 <body>
   <main class="shell">
@@ -49,6 +49,13 @@
           <div class="control"><div class="control-head"><label for="speed">ANIMATION</label><output id="speedValue">1.0×</output></div><input id="speed" type="range" min="1" max="5" value="1"></div>
           <div class="check-row"><label for="preserve">Originalpixel erhalten</label><input id="preserve" type="checkbox" checked disabled><span class="check"></span></div>
           <div class="divider"></div>
+          <section class="linux-panel" id="linuxStatus" data-state="stopped" aria-live="polite">
+            <div class="linux-heading"><span class="section-label">LOKALE LINUX-UMGEBUNG</span><span class="linux-indicator"></span></div>
+            <strong data-status>NICHT GESTARTET</strong>
+            <small id="linuxDetail">Linux ist optional. Die Bildoptimierung läuft auch ohne Unkernel.</small>
+            <button id="linuxToggle" class="linux-button" type="button">LINUX STARTEN</button>
+          </section>
+          <div class="divider"></div>
           <div class="section-label">LIVE STATISTIK</div>
           <div class="stats-grid">
             <div><small>VERSUCHE</small><strong id="attempts">0</strong></div>
@@ -73,6 +80,6 @@
       <button id="export" class="export" disabled>EXPORT PNG ↗</button>
     </footer>
   </main>
-  <script type="module" src="src/ui/app.js"></script>
+  <script type="module" src="/src/ui/app.js"></script>
 </body>
 </html>
