@@ -39,7 +39,11 @@ export class UnkernelBackend {
       throw error;
     }
     try {
-      const { createKernel } = await import("unkernel/web");
+      const { checkSupport, createKernel } = await import("unkernel/web");
+      const support = await checkSupport();
+      if (!support.ok) {
+        throw new Error("Dieser Browser unterstützt Unkernel nicht vollständig: " + support.problems.join("; "));
+      }
       this.setState("booting");
       this.vm = await createKernel({
         distro: this.distroUrl,
