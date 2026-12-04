@@ -1,11 +1,14 @@
 import { PixelEngine } from "../core/engine.js";
 import { drawMapped, renderExport } from "../rendering/canvas.js";
+import { mountUnkernelPanel } from "./unkernel-panel.js";
 
 const $ = id => document.getElementById(id);
 const canvas = $("canvas"), ctx = canvas.getContext("2d");
 let source = null, target = null, engine = null, sourceOriginal = null;
-let sourceOriginalSize = null, running = false, raf = 0, lastFrame = 0, fpsFrames = 0, fpsTime = 0;
+let sourceOriginalSize = null, running = false, raf = 0, fpsFrames = 0, fpsTime = 0;
 let workingWidth = 0, workingHeight = 0;
+
+const unkernel = mountUnkernelPanel();
 
 function readImage(file) {
   return new Promise((resolve, reject) => {
@@ -69,7 +72,7 @@ function frame(time) {
 }
 function start() {
   if (!engine || running) return;
-  running = true; lastFrame = performance.now(); fpsTime = lastFrame; fpsFrames = 0;
+  running = true; fpsTime = performance.now(); fpsFrames = 0;
   $("start").disabled = true; $("pause").disabled = false; $("stop").disabled = false; setStatus("OPTIMIZING");
   raf = requestAnimationFrame(frame);
 }
@@ -126,4 +129,7 @@ window.addEventListener("keydown", event => {
   }
   if (event.key.toLowerCase() === "f" && !event.ctrlKey) $("fullscreen").click();
 });
-window.addEventListener("beforeunload", () => cancelAnimationFrame(raf));
+window.addEventListener("beforeunload", () => {
+  cancelAnimationFrame(raf);
+  void unkernel?.sync();
+});
