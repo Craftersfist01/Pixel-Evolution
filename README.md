@@ -6,6 +6,7 @@ Pixel Evolution rearranges the pixels of a source image (A) to approximate a tar
 
 ```sh
 npm install
+npm run setup:linux
 npm run dev
 ```
 
@@ -24,15 +25,17 @@ Pixel Evolution can optionally boot [Unkernel](https://github.com/pithings/unker
 
 ### Required distro image
 
-The browser SDK bundles the Unkernel kernel WASM, but browser builds do not download a distro image automatically. Put an Unkernel-compatible EROFS image at:
+The browser SDK bundles the Unkernel kernel WASM, but distro images are separate. Prepare the official Alpine image with:
 
+```sh
+npm run setup:linux
 ```
-public/assets/linux/alpine.erofs
-```
 
-The image must be served with HTTP Range support. For a truly offline build, include it in the app's local assets/PWA cache. The repository intentionally does not commit a large distro image or claim offline-first setup is complete before that image is supplied.
+This downloads the pinned official Unkernel release image (~4 MB), verifies its SHA-256 checksum, and stores it at `public/assets/linux/alpine.erofs`. The image is intentionally not committed to Git. The local Vite server serves it with byte-range support for lazy loading. Keep this file in the deployed static assets if you want the Linux runtime to work after deployment.
 
-You may select a different local image by changing `data-unkernel-distro` on the `html` element in `index.html`.
+For an offline deployment, run the setup command while online and bundle the downloaded image with the app/PWA cache. The current application still needs an online first-time setup to install npm dependencies and fetch the image.
+
+You may select a different compatible local image by changing `data-unkernel-distro` on the `html` element in `index.html`.
 
 ### Browser requirements
 
