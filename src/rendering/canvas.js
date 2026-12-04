@@ -16,27 +16,22 @@ export function drawMapped(context, imageData, mapping, width, height, canvasWid
   context.drawImage(offscreen, 0, 0, canvasWidth, canvasHeight);
 }
 
+// Enlargement is nearest-neighbor from the optimized grid. It preserves the
+// exact optimized working-grid color palette but cannot restore discarded detail.
 export function renderExport(sourceImageData, mapping, width, height, originalWidth, originalHeight) {
   const canvas = document.createElement("canvas");
   canvas.width = originalWidth; canvas.height = originalHeight;
-  const ctx = canvas.getContext("2d");
-  const out = ctx.createImageData(originalWidth, originalHeight);
-  const src = sourceImageData.data;
-  for (let y = 0; y < originalHeight; y++) {
-    for (let x = 0; x < originalWidth; x++) {
-      const destSmall = Math.min(height - 1, Math.floor(y / originalHeight * height)) * width
-        + Math.min(width - 1, Math.floor(x / originalWidth * width));
-      const fromSmall = mapping[destSmall];
-      const sx = fromSmall % width, sy = Math.floor(fromSmall / width);
-      const sourceIndex = (Math.min(originalHeight - 1, Math.floor(sy / height * originalHeight)) * originalWidth
-        + Math.min(originalWidth - 1, Math.floor(sx / width * originalWidth))) * 4;
-      const targetIndex = (y * originalWidth + x) * 4;
-      out.data[targetIndex] = src[sourceIndex];
-      out.data[targetIndex + 1] = src[sourceIndex + 1];
-      out.data[targetIndex + 2] = src[sourceIndex + 2];
-      out.data[targetIndex + 3] = src[sourceIndex + 3];
-    }
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const workingCanvas = document.createElement("canvas");
+  workingCanvas.width = width; workingCanvas.height = height;
+  const workingCtx = workingCanvas.getContext("2d");
+  const remapped = workingCtx.createImageData(width, height);
+  for (let dest = 0; dest < mapping.length; dest++) {
+    const from = mapping[dest], si = from * 4, di = dest * 4;
+    remapped.data.set(sourceImageData.data.subarray(si, si + 4), di);
   }
-  ctx.putImageData(out, 0, 0);
+  workingCtx.putImageData(remapped, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(workingCanvas, 0, 0, originalWidth, originalHeight);
   return canvas;
 }
