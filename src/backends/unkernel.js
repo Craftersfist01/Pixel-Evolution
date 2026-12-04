@@ -25,13 +25,19 @@ export class UnkernelBackend {
   async start() {
     if (this.vm) return this.vm;
     if (typeof Worker === "undefined") throw new Error("Web Worker werden nicht unterstützt.");
+    this.setState("loading");
     const response = await fetch(this.distroUrl, { method: "HEAD" });
-    if (!response.ok) throw new Error("Linux-Distro-Image fehlt: " + this.distroUrl + ". Lege ein Unkernel-kompatibles EROFS-Image dort ab.");
+    if (!response.ok) {
+      const error = new Error("Linux-Distro-Image fehlt: " + this.distroUrl + ". Lege ein Unkernel-kompatibles EROFS-Image dort ab.");
+      this.setState("error", error);
+      throw error;
+    }
     const acceptsRanges = response.headers.get("accept-ranges");
     if (acceptsRanges && acceptsRanges.toLowerCase() !== "bytes") {
-      throw new Error("Das Distro-Image unterstützt keine Byte-Range-Anfragen.");
+      const error = new Error("Das Distro-Image unterstützt keine Byte-Range-Anfragen.");
+      this.setState("error", error);
+      throw error;
     }
-    this.setState("loading");
     try {
       const { createKernel } = await import("unkernel/web");
       this.setState("booting");
