@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="de" data-unkernel-distro="/assets/linux/alpine.erofs">
+<html lang="de" data-unkernel-distro="./assets/linux/alpine.erofs">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#090b10">
   <title>PIXEL EVOLUTION</title>
-  <link rel="stylesheet" href="/src/ui/styles.css">
+  <link rel="stylesheet" href="./src/ui/styles.css">
+  <link rel="manifest" href="./manifest.webmanifest">
 </head>
 <body>
   <main class="shell">
@@ -42,6 +43,7 @@
             <option value="adaptive">Adaptive Swap</option>
             <option value="genetic">Genetic-style Swap</option>
             <option value="greedy">Greedy Assignment</option>
+            <option value="hungarian">Hungarian (bis 1600 Pixel)</option>
           </select>
           <p class="hint" id="algorithmHint">Zufällige Pixelpaare werden nur übernommen, wenn sie den Fehler verringern.</p>
           <div class="control"><div class="control-head"><label for="radius">SUCHRADIUS</label><output id="radiusValue">32 px</output></div><input id="radius" type="range" min="2" max="160" value="32"></div>
@@ -65,6 +67,16 @@
           </div>
           <div class="progress-track"><div id="progressBar"></div></div>
           <button class="text-button" id="reset">↺ TRANSFORMATION ZURÜCKSETZEN</button>
+          <div class="divider"></div>
+          <div class="section-label">VIDEOEXPORT</div>
+          <div class="control"><div class="control-head"><label for="videoFormat">FORMAT</label></div><select id="videoFormat"><option value="webm">WebM</option><option value="mp4">MP4 (FFmpeg)</option></select></div>
+          <div class="control"><div class="control-head"><label for="videoFps">FRAMERATE</label><output id="videoFpsValue">12 FPS</output></div><input id="videoFps" type="range" min="6" max="30" value="12"></div>
+          <div class="control"><div class="control-head"><label for="videoFrames">RAHMEN</label><output id="videoFramesValue">60</output></div><input id="videoFrames" type="range" min="10" max="300" step="10" value="60"></div>
+          <div class="control"><div class="control-head"><label for="videoQuality">QUALITÄT</label></div><select id="videoQuality"><option value="low">Niedrig</option><option value="medium" selected>Mittel</option><option value="high">Hoch</option></select></div>
+          <div class="control"><div class="control-head"><label for="videoResolution">AUFLÖSUNGSBEZUG</label></div><select id="videoResolution"><option value="working">Arbeitsraster</option><option value="original">Originalgröße (skaliert)</option></select></div>
+          <button class="export" id="videoExport">VIDEO EXPORTIEREN ↗</button>
+          <div id="videoStatus" class="notice">WebM funktioniert auch ohne Unkernel. MP4 benötigt FFmpeg in Unkernel.</div>
+          <video id="videoPreview" class="hidden" controls></video>
           <div class="notice">Pixel-Swaps erhalten das Farb-Histogramm von Bild A. Ein abweichendes Histogramm in B verhindert eine pixelgenaue Kopie.</div>
         </div>
       </aside>
@@ -80,6 +92,6 @@
       <button id="export" class="export" disabled>EXPORT PNG ↗</button>
     </footer>
   </main>
-  <script type="module" src="/src/ui/app.js"></script>
+  <script type="module" src="./src/ui/app.js"></script>
 </body>
 </html>

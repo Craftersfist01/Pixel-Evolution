@@ -16,7 +16,7 @@ export function mountUnkernelPanel() {
   if (!panel || !button || !detail) return null;
 
   const backend = new UnkernelBackend({
-    distroUrl: document.documentElement.dataset.unkernelDistro || "/assets/linux/alpine.erofs",
+    distroUrl: new URL(document.documentElement.dataset.unkernelDistro || "./assets/linux/alpine.erofs", document.baseURI).href,
     log(entry) {
       if (entry?.type === "progress") {
         detail.textContent = "Linux: " + entry.progress.stage;

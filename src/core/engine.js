@@ -3,9 +3,10 @@ import { RandomSwap } from "../algorithms/random-swap.js";
 import { AdaptiveSwap } from "../algorithms/adaptive-swap.js";
 import { GeneticSwap } from "../algorithms/genetic-swap.js";
 import { GreedyAssignment } from "../algorithms/greedy-assignment.js";
+import { HungarianAssignment } from "../algorithms/hungarian.js";
 import { mappingError } from "./objective.js";
 
-const strategies = { random: RandomSwap, adaptive: AdaptiveSwap, genetic: GeneticSwap, greedy: GreedyAssignment };
+const strategies = { random: RandomSwap, adaptive: AdaptiveSwap, genetic: GeneticSwap, greedy: GreedyAssignment, hungarian: HungarianAssignment };
 
 export class PixelEngine {
   constructor(source, target, width, height, settings = {}) {
@@ -22,7 +23,7 @@ export class PixelEngine {
     return {
       attempts: this.algorithm.attempts,
       accepted: this.algorithm.accepted,
-      error: mappingError(this.source, this.target, this.mapping, this.width, this.height)
+      error: this.algorithm.error
     };
   }
   reset() {

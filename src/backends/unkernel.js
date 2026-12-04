@@ -51,8 +51,11 @@ export class UnkernelBackend {
           "Linux-Distro-Image fehlt. Führe im Projektordner zuerst `npm run setup:linux` aus."
         );
       }
-      const acceptsRanges = response.headers.get("accept-ranges");
-      if (acceptsRanges && acceptsRanges.toLowerCase() !== "bytes") {
+      const rangeProbe = await fetch(this.distroUrl, {
+        method: "GET",
+        headers: { Range: "bytes=0-0" }
+      });
+      if (rangeProbe.status !== 206) {
         throw new Error("Der Server unterstützt keine Byte-Range-Anfragen für das Distro-Image.");
       }
 
@@ -68,10 +71,11 @@ export class UnkernelBackend {
         worker: true,
         compileInWorker: true,
         memoryMiB: this.memoryMiB,
-        memoryFallbackMiB: [768, 512],
+        memoryFallbackMiB: [768, 512, 256],
         jit: true,
         vsock: true,
-        shm: true,
+        shm: false,
+        cpus: 1,
         // No net option: guest networking is disabled by default.
         onProgress: progress => this.log({ type: "progress", progress }),
         log: message => this.log({ type: "guest-log", message })
