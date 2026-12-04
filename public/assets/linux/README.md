@@ -1,13 +1,7 @@
-# Unkernel-Distro-Image
+# Unkernel Alpine image
 
-Put the Unkernel-compatible Alpine or Debian EROFS image here as:
+Run `npm run setup:linux` from the repository root.
 
-- `alpine.erofs` (default), or
-- configure another local URL with `data-unkernel-distro` on the root HTML element.
+The script downloads the Alpine EROFS image from the pinned official Unkernel release and verifies its SHA-256 checksum before writing `alpine.erofs` here. The binary is excluded from Git; do not commit it.
 
-The image is deliberately not copied from the upstream project or fetched
-automatically at runtime. Unkernel's browser SDK expects the browser app to
-host a distro image itself, served with HTTP Range support. For a fully
-offline installation, bundle this image with the app/PWA cache.
-
-No distro image is committed in this repository.
+The Vite dev server serves the image locally. Keep the image in the deployed static assets (or PWA cache) if the app should boot Linux after deployment.
