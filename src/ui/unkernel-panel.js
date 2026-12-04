@@ -34,7 +34,7 @@ export function mountUnkernelPanel() {
     button.textContent = state === "ready" ? "LINUX BEENDEN" : state === "loading" || state === "booting" ? "STARTET …" : "LINUX STARTEN";
     button.disabled = state === "loading" || state === "booting" || state === "stopping";
     if (state === "ready") {
-      const distro = value?.distro?.name || "Linux";
+      const distro = value?.distro?.distro || value?.distro?.name || "Linux";
       detail.textContent = distro + " · " + (value?.memoryMiB || "?") + " MiB · lokal";
     } else if (state === "error") {
       detail.textContent = value?.message || "Start fehlgeschlagen. Distro-Image und Browser-Unterstützung prüfen.";
@@ -55,6 +55,5 @@ export function mountUnkernelPanel() {
       button.disabled = false;
     }
   });
-
   return backend;
 }
