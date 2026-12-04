@@ -4,17 +4,48 @@ Pixel Evolution rearranges the pixels of a source image (A) to approximate a tar
 
 ## Run
 
-Open `index.html` in a modern browser. No build step, server, dependencies, or API key is required. For best browser compatibility, serving the folder locally is recommended.
+```sh
+npm install
+npm run dev
+```
 
-## Included in this first playable version
+Open the local Vite URL shown in the terminal. The Vite dev and preview servers add the cross-origin isolation headers needed for Unkernel's worker/shared-memory mode.
+
+## Unkernel integration
+
+Pixel Evolution can optionally boot [Unkernel](https://github.com/pithings/unkernel) as a background Linux environment. It does not open a terminal or desktop: the only visible interface remains Pixel Evolution.
+
+- The Unkernel SDK is loaded lazily from `unkernel/web` when you press **LINUX STARTEN**.
+- The kernel runs in a module Web Worker.
+- Guest networking is disabled by default; no guest network adapter is created.
+- Vsock is enabled for Linux process execution; guest shared memory is enabled.
+- Linux status and boot progress are shown in the small local Linux panel. Console output stays in developer diagnostics, not a second UI.
+- Pixel optimization remains on the existing browser engine. Unkernel is an optional Linux tools backend and is not assumed to be faster than WebGPU.
+
+### Required distro image
+
+The browser SDK bundles the Unkernel kernel WASM, but browser builds do not download a distro image automatically. Put an Unkernel-compatible EROFS image at:
+
+```
+public/assets/linux/alpine.erofs
+```
+
+The image must be served with HTTP Range support. For a truly offline build, include it in the app's local assets/PWA cache. The repository intentionally does not commit a large distro image or claim offline-first setup is complete before that image is supplied.
+
+You may select a different local image by changing `data-unkernel-distro` on the `html` element in `index.html`.
+
+### Browser requirements
+
+Use a modern browser with WebAssembly JSPI support. Unkernel worker mode is experimental. Cross-origin isolation (COOP: `same-origin`, COEP: `require-corp`) is configured for Vite dev/preview; production hosting must send the same headers. The browser may fall back from shared worker transport when cross-origin isolation is unavailable.
+
+## Included
 
 - Load source and target images.
-- Live full-screen-style workspace with collapsible settings.
-- Four optimization modes: Random Swap, Adaptive Swap, Genetic-style local swap, and an assignment-inspired greedy mode.
+- Four optimization modes: Random Swap, Adaptive Swap, Genetic-style Swap, and an assignment-inspired greedy mode.
 - Exact source-pixel preservation for swap algorithms.
 - Adjustable search radius, iterations per frame, and animation speed.
 - Pause/resume, reset, progress counters, PNG export.
-- Unit tests for mapping permutation and pixel-value preservation.
+- Optional Unkernel Linux runtime in a background worker.
 
 ## Important limitation
 
@@ -26,23 +57,17 @@ The current browser implementation uses a downscaled working grid for interactiv
 
 ```
 src/
+  backends/   browser and optional Unkernel backends
   core/       pixel mapping, objective function, engine
   algorithms/ algorithm strategies
   ui/         controls and app orchestration
   rendering/  canvas preview and export
+public/
+  assets/linux/  locally supplied distro image
 tests/        browser-independent core tests
 ```
 
-## Upstream reference and attribution
+## Upstream and attribution
 
-Algorithm and rendering concepts are informed by [Spu7Nix/obamify](https://github.com/Spu7Nix/obamify). Its upstream implementation is Rust/WASM with WGPU and includes optimal-assignment and genetic optimization approaches. This initial playable implementation is an independent JavaScript implementation, not a copied port of Obamify source code.
-
-The upstream repository declares the MIT License and includes the notice `Copyright (c) 2025 Spu7Nix`. If upstream source code is copied or adapted in a future implementation, preserve its full license and copyright notice in this repository and identify adapted files. See the upstream repository for its license: https://github.com/Spu7Nix/obamify/blob/main/LICENSE
-
-## Roadmap
-
-- [ ] Port/reference Obamify's actual genetic and Kuhn–Munkres implementations with a verified adapter.
-- [ ] Rust/WASM compute backend and GPU renderer.
-- [ ] Worker-based calculation queue and buffered operation streaming.
-- [ ] Performance profiling on large images.
-- [ ] Offline PWA cache.
+- [pithings/unkernel](https://github.com/pithings/unkernel): Linux kernel compiled to WebAssembly, TypeScript SDK is MIT-licensed. This project depends on the published `unkernel` package rather than copying its source.
+- [Spu7Nix/obamify](https://github.com/Spu7Nix/obamify): conceptual reference for pixel reassignment and optimization. This project does not copy its source.
