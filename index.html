@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b10">
+  <title>PIXEL EVOLUTION</title>
+  <link rel="stylesheet" href="src/ui/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">P</span><span>PIXEL <b>EVOLUTION</b></span></a>
+      <div class="top-meta"><span class="live-dot"></span><span id="status">BEREIT</span><span class="separator">/</span><span id="resolution">KEIN BILD</span></div>
+      <button id="fullscreen" class="icon-button" title="Vollbild" aria-label="Vollbild">⛶</button>
+    </header>
+
+    <section class="workspace">
+      <div class="canvas-wrap">
+        <canvas id="canvas" width="900" height="600" aria-label="Pixel transformation preview"></canvas>
+        <div class="canvas-empty" id="empty">
+          <div class="empty-symbol">▦</div>
+          <h1>PIXEL <span>EVOLUTION</span></h1>
+          <p>Ordne jedes Pixel neu. Erzeuge nichts dazu.</p>
+          <button class="primary" id="loadStart">BILDER LADEN <span>↗</span></button>
+          <small>SOURCE A + TARGET B · PNG / JPG / WEBP</small>
+        </div>
+        <div class="canvas-overlay"><span id="modeLabel">WAITING FOR INPUT</span><span id="fps">-- FPS</span></div>
+      </div>
+
+      <aside class="settings" id="settings">
+        <button id="settingsToggle" class="settings-toggle" aria-expanded="true"><span>PARAMETER</span><span id="toggleGlyph">−</span></button>
+        <div class="settings-body">
+          <div class="section-label">INPUT</div>
+          <div class="upload-row">
+            <label class="upload-card"><span class="file-tag">A</span><strong>QUELLBILD</strong><small id="sourceName">Nicht geladen</small><input type="file" id="sourceFile" accept="image/*"></label>
+            <label class="upload-card"><span class="file-tag target">B</span><strong>ZIELBILD</strong><small id="targetName">Nicht geladen</small><input type="file" id="targetFile" accept="image/*"></label>
+          </div>
+          <div class="section-label">ALGORITHMUS</div>
+          <select id="algorithm">
+            <option value="random">Random Swap</option>
+            <option value="adaptive">Adaptive Swap</option>
+            <option value="genetic">Genetic-style Swap</option>
+            <option value="greedy">Greedy Assignment</option>
+          </select>
+          <p class="hint" id="algorithmHint">Zufällige Pixelpaare werden nur übernommen, wenn sie den Fehler verringern.</p>
+          <div class="control"><div class="control-head"><label for="radius">SUCHRADIUS</label><output id="radiusValue">32 px</output></div><input id="radius" type="range" min="2" max="160" value="32"></div>
+          <div class="control"><div class="control-head"><label for="batch">ITERATIONEN / FRAME</label><output id="batchValue">1200</output></div><input id="batch" type="range" min="100" max="10000" step="100" value="1200"></div>
+          <div class="control"><div class="control-head"><label for="speed">ANIMATION</label><output id="speedValue">1.0×</output></div><input id="speed" type="range" min="1" max="5" value="1"></div>
+          <div class="check-row"><label for="preserve">Originalpixel erhalten</label><input id="preserve" type="checkbox" checked disabled><span class="check"></span></div>
+          <div class="divider"></div>
+          <div class="section-label">LIVE STATISTIK</div>
+          <div class="stats-grid">
+            <div><small>VERSUCHE</small><strong id="attempts">0</strong></div>
+            <div><small>AKZEPTIERT</small><strong id="accepted">0</strong></div>
+            <div><small>FEHLER</small><strong id="error">—</strong></div>
+            <div><small>FORTSCHRITT</small><strong id="progress">0%</strong></div>
+          </div>
+          <div class="progress-track"><div id="progressBar"></div></div>
+          <button class="text-button" id="reset">↺ TRANSFORMATION ZURÜCKSETZEN</button>
+          <div class="notice">Pixel-Swaps erhalten das Farb-Histogramm von Bild A. Ein abweichendes Histogramm in B verhindert eine pixelgenaue Kopie.</div>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="toolbar">
+      <div class="transport">
+        <button id="start" class="primary" disabled>▶ START</button>
+        <button id="pause" class="secondary" disabled>Ⅱ PAUSE</button>
+        <button id="stop" class="secondary" disabled>■ STOP</button>
+      </div>
+      <div class="footer-center"><span class="key">SPACE</span> START / PAUSE <span class="separator">·</span><span class="key">F</span> VOLLBILD</div>
+      <button id="export" class="export" disabled>EXPORT PNG ↗</button>
+    </footer>
+  </main>
+  <script type="module" src="src/ui/app.js"></script>
+</body>
+</html>
