@@ -24,9 +24,30 @@ export function mappingError(source, target, mapping, width, height) {
 
 export function swapDelta(source, target, mapping, a, b, width, height) {
   if (a === b) return 0;
-  const oldCost = assignmentCost(source, target, mapping[a], a, width, height)
-    + assignmentCost(source, target, mapping[b], b, width, height);
-  const newCost = assignmentCost(source, target, mapping[b], a, width, height)
-    + assignmentCost(source, target, mapping[a], b, width, height);
+  const ma = mapping[a] * 4, mb = mapping[b] * 4;
+  const ta = a * 4, tb = b * 4;
+  const maSourceX = mapping[a] % width, maSourceY = Math.floor(mapping[a] / width);
+  const mbSourceX = mapping[b] % width, mbSourceY = Math.floor(mapping[b] / width);
+  const ax = a % width, ay = Math.floor(a / width);
+  const bx = b % width, by = Math.floor(b / width);
+  const oldCost =
+    colorDistance(source, ma, target, ta) + spatialDistance(maSourceX, maSourceY, ax, ay) +
+    colorDistance(source, mb, target, tb) + spatialDistance(mbSourceX, mbSourceY, bx, by);
+  const newCost =
+    colorDistance(source, mb, target, ta) + spatialDistance(mbSourceX, mbSourceY, ax, ay) +
+    colorDistance(source, ma, target, tb) + spatialDistance(maSourceX, maSourceY, bx, by);
   return newCost - oldCost;
+}
+
+function colorDistance(source, si, target, ti) {
+  const dr = source[si] - target[ti];
+  const dg = source[si + 1] - target[ti + 1];
+  const db = source[si + 2] - target[ti + 2];
+  return dr * dr + dg * dg + db * db;
+}
+
+function spatialDistance(sourceX, sourceY, destX, destY) {
+  const dx = sourceX - destX;
+  const dy = sourceY - destY;
+  return (dx * dx + dy * dy) * 0.0008;
 }
