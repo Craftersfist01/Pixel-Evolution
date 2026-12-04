@@ -129,7 +129,7 @@ window.addEventListener("keydown", event => {
   }
   if (event.key.toLowerCase() === "f" && !event.ctrlKey) $("fullscreen").click();
 });
-window.addEventListener("beforeunload", () => {
+window.addEventListener("pagehide", () => {
   cancelAnimationFrame(raf);
-  void unkernel?.sync();
+  void unkernel?.stop();
 });
